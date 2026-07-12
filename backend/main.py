@@ -1,9 +1,10 @@
 import os
 
-from fastapi import FastAPI, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from services.auth import get_authenticated_user_id
 from services.embedding import get_image_embedding
 from services.image_processor import process_clothing_image
 from services.recommendation import generate_look
@@ -36,9 +37,9 @@ async def process_image(file: UploadFile) -> Response:
 @app.post("/api/clothing-items")
 async def create_clothing_item(
     file: UploadFile,
-    user_id: str = Form(...),
     image_url: str = Form(...),
     category: str = Form(...),
+    user_id: str = Depends(get_authenticated_user_id),
 ) -> dict[str, str]:
     image_bytes = await file.read()
     embedding = get_image_embedding(image_bytes)
@@ -56,16 +57,19 @@ async def create_clothing_item(
 
 
 @app.get("/api/recommend-look")
-def recommend_look(user_id: str) -> dict:
+def recommend_look(user_id: str = Depends(get_authenticated_user_id)) -> dict:
     return generate_look(user_id)
 
 
 @app.delete("/api/clothing-items/{item_id}")
-def delete_clothing_item(item_id: str) -> dict[str, str]:
+def delete_clothing_item(
+    item_id: str, user_id: str = Depends(get_authenticated_user_id)
+) -> dict[str, str]:
     item = (
         supabase.table("clothing_items")
         .select("image_url")
         .eq("id", item_id)
+        .eq("user_id", user_id)
         .single()
         .execute()
         .data

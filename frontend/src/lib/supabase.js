@@ -8,3 +8,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+export async function getAccessToken() {
+  const { data } = await supabase.auth.getSession()
+  return data.session?.access_token
+}

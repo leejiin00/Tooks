@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { supabase } from '../lib/supabase'
+import { supabase, getAccessToken } from '../lib/supabase'
 import { useToastStore } from './toast'
 
 const UNDO_DELAY = 5000
@@ -48,12 +48,13 @@ export const useWardrobeStore = defineStore('wardrobe', {
 
         const createFormData = new FormData()
         createFormData.append('file', webpBlob)
-        createFormData.append('user_id', userId)
         createFormData.append('image_url', publicUrlData.publicUrl)
         createFormData.append('category', category)
 
+        const token = await getAccessToken()
         const createResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/clothing-items`, {
           method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
           body: createFormData,
         })
 
@@ -86,8 +87,10 @@ export const useWardrobeStore = defineStore('wardrobe', {
       delete this.pendingDeletes[id]
 
       try {
+        const token = await getAccessToken()
         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clothing-items/${id}`, {
           method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error((await response.json()).detail)
       } catch (err) {

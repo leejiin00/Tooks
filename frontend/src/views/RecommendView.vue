@@ -1,8 +1,7 @@
 <script setup>
 import { ref } from 'vue'
-import { useAuthStore } from '../stores/auth'
+import { getAccessToken } from '../lib/supabase'
 
-const authStore = useAuthStore()
 const isLoading = ref(false)
 const recommendedOutfit = ref(null)
 const error = ref('')
@@ -13,9 +12,10 @@ async function generateLook() {
   recommendedOutfit.value = null
 
   try {
-    const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/recommend-look?user_id=${authStore.user.id}`,
-    )
+    const token = await getAccessToken()
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/recommend-look`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
     if (!response.ok) {
       const errorBody = await response.json()
       throw new Error(errorBody.detail)
