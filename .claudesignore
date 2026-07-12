@@ -1,0 +1,10 @@
+venv/
+env/
+__pycache__/
+*.pt
+*.h5
+*.onnx
+*.pkl
+datasets/
+images/
+*.log
